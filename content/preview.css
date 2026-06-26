@@ -1,0 +1,332 @@
+/**
+ * Z Context Switcher — Preview Modal Styles (M6)
+ *
+ * Injected alongside content.css (which provides the :root design tokens)
+ * and warning.css. All selectors are scoped under #zcs-preview-overlay to
+ * prevent leaking into the host page.
+ */
+
+/* ── Overlay / backdrop ──────────────────────────────────────────────────── */
+
+#zcs-preview-overlay {
+  position: fixed;
+  inset:    0;
+  z-index:  var(--zcs-z-modal);
+
+  display:         flex;
+  align-items:     center;
+  justify-content: center;
+  padding:         24px;
+
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(2px);
+
+  animation: zcs-fade-in 0.15s ease-out;
+}
+
+@keyframes zcs-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ── Modal shell ──────────────────────────────────────────────────────────── */
+
+.zcs-preview-modal {
+  width:      min(880px, 100%);
+  max-height: min(720px, 90vh);
+
+  display:        flex;
+  flex-direction: column;
+
+  background:    var(--zcs-bg-elevated);
+  border:        1px solid var(--zcs-border);
+  border-radius: var(--zcs-radius);
+  box-shadow:    var(--zcs-shadow);
+  color:         var(--zcs-text);
+  font-family:   var(--zcs-font);
+
+  animation: zcs-pop-in 0.18s ease-out;
+  overflow: hidden;
+}
+
+@keyframes zcs-pop-in {
+  from { transform: translateY(8px) scale(0.98); opacity: 0; }
+  to   { transform: translateY(0)   scale(1);    opacity: 1; }
+}
+
+/* ── Header ───────────────────────────────────────────────────────────────── */
+
+.zcs-preview-header {
+  display:         flex;
+  align-items:     flex-start;
+  justify-content: space-between;
+  gap:             12px;
+  padding:         16px 20px;
+  border-bottom:   1px solid var(--zcs-border);
+  flex-shrink:     0;
+}
+
+.zcs-preview-header-text {
+  display:        flex;
+  flex-direction: column;
+  gap:            3px;
+  min-width:      0;
+}
+
+#zcs-preview-title {
+  font-size:   15px;
+  font-weight: 700;
+  color:       var(--zcs-green);
+  letter-spacing: 0.02em;
+}
+
+.zcs-preview-subtitle {
+  font-size: 11px;
+  color:     var(--zcs-text-muted);
+}
+
+/* ── Stats row ────────────────────────────────────────────────────────────── */
+
+.zcs-preview-stats {
+  display:       flex;
+  gap:           20px;
+  padding:       12px 20px;
+  border-bottom: 1px solid var(--zcs-border);
+  background:    rgba(0, 0, 0, 0.18);
+  flex-shrink:   0;
+  flex-wrap:     wrap;
+}
+
+.zcs-stat {
+  display:        flex;
+  flex-direction: column;
+  gap:            2px;
+}
+
+.zcs-stat-label {
+  font-size:      10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color:          var(--zcs-text-muted);
+}
+
+.zcs-stat-value {
+  font-size:   13px;
+  font-weight: 600;
+  color:       var(--zcs-text);
+}
+
+.zcs-stat-highlight .zcs-stat-value {
+  color: var(--zcs-green);
+}
+
+/* ── Body — two columns ───────────────────────────────────────────────────── */
+
+.zcs-preview-body {
+  display:   grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap:       1px;
+  flex:      1 1 auto;
+  min-height: 0;
+  background: var(--zcs-border); /* renders as a 1px divider between columns */
+  overflow:  hidden;
+}
+
+.zcs-preview-col {
+  background:     var(--zcs-bg-elevated);
+  display:        flex;
+  flex-direction: column;
+  min-height:     0;
+  overflow:       hidden;
+}
+
+.zcs-preview-col-header {
+  display:         flex;
+  align-items:     center;
+  justify-content: space-between;
+  padding:         10px 16px;
+  font-size:       11px;
+  font-weight:     700;
+  text-transform:  uppercase;
+  letter-spacing:  0.05em;
+  color:           var(--zcs-text-muted);
+  border-bottom:   1px solid var(--zcs-border);
+  flex-shrink:     0;
+}
+
+/* ── Summary column ───────────────────────────────────────────────────────── */
+
+.zcs-draft-badge {
+  font-size:      10px;
+  font-weight:    600;
+  text-transform: none;
+  letter-spacing: normal;
+  color:          var(--zcs-yellow);
+  background:     rgba(240, 224, 64, 0.12);
+  border:         1px solid rgba(240, 224, 64, 0.35);
+  border-radius:  4px;
+  padding:        2px 6px;
+}
+
+.zcs-preview-readonly,
+.zcs-preview-textarea {
+  flex:       1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  margin:     0;
+  padding:    14px 16px;
+
+  font-family: var(--zcs-font);
+  font-size:   12.5px;
+  line-height: 1.55;
+  color:       var(--zcs-text);
+  background:  transparent;
+  white-space: pre-wrap;
+  word-break:  break-word;
+}
+
+.zcs-preview-textarea {
+  border:  none;
+  outline: none;
+  resize:  none;
+}
+
+.zcs-preview-textarea:focus {
+  background: rgba(0, 255, 65, 0.03);
+}
+
+/* ── Diff column ──────────────────────────────────────────────────────────── */
+
+.zcs-preview-diff-col {
+  overflow-y: auto;
+}
+
+.zcs-diff-kept,
+.zcs-diff-dropped {
+  padding: 14px 16px;
+}
+
+.zcs-diff-kept {
+  border-bottom: 1px solid var(--zcs-border);
+}
+
+.zcs-diff-label {
+  font-size:      11px;
+  font-weight:    700;
+  margin-bottom:  8px;
+  letter-spacing: 0.03em;
+}
+
+.zcs-diff-label--kept {
+  color: var(--zcs-green);
+}
+
+.zcs-diff-label--dropped {
+  color: var(--zcs-text-muted);
+}
+
+.zcs-diff-kept ul {
+  list-style:     none;
+  display:        flex;
+  flex-direction: column;
+  gap:            6px;
+}
+
+.zcs-diff-kept li {
+  font-size:    12px;
+  padding-left: 14px;
+  position:     relative;
+  color:        var(--zcs-text);
+}
+
+.zcs-diff-kept li::before {
+  content:     '+';
+  position:    absolute;
+  left:        0;
+  color:       var(--zcs-green-dim);
+  font-weight: 700;
+}
+
+.zcs-diff-dropped p {
+  font-size:   12px;
+  line-height: 1.6;
+  color:       var(--zcs-text-muted);
+}
+
+/* ── Footer ───────────────────────────────────────────────────────────────── */
+
+.zcs-preview-footer {
+  display:         flex;
+  align-items:     center;
+  justify-content: space-between;
+  gap:             12px;
+  padding:         12px 20px;
+  border-top:      1px solid var(--zcs-border);
+  flex-shrink:     0;
+  flex-wrap:       wrap;
+}
+
+.zcs-preview-status {
+  font-size: 11px;
+  color:     var(--zcs-green);
+}
+
+.zcs-preview-status--error {
+  color: var(--zcs-red);
+}
+
+.zcs-preview-footer-btns {
+  display:     flex;
+  gap:         8px;
+  margin-left: auto;
+  flex-wrap:   wrap;
+}
+
+/* ── Buttons ──────────────────────────────────────────────────────────────── */
+
+.zcs-preview-modal .zcs-btn {
+  font-family:   var(--zcs-font);
+  font-size:     12px;
+  font-weight:   600;
+  padding:       7px 14px;
+  border-radius: 4px;
+  border:        1px solid var(--zcs-border);
+  background:    transparent;
+  color:         var(--zcs-text);
+  cursor:        pointer;
+  transition:    background 0.15s, border-color 0.15s, opacity 0.15s;
+}
+
+.zcs-preview-modal .zcs-btn:hover {
+  border-color: var(--zcs-green-dim);
+}
+
+.zcs-preview-modal .zcs-btn:disabled {
+  opacity: 0.5;
+  cursor:  not-allowed;
+}
+
+.zcs-preview-modal .zcs-btn-icon {
+  padding:   4px 9px;
+  font-size: 13px;
+  color:     var(--zcs-text-muted);
+}
+
+.zcs-preview-modal .zcs-btn-primary {
+  background:   var(--zcs-green-muted);
+  border-color: var(--zcs-green);
+  color:        var(--zcs-green);
+}
+
+.zcs-preview-modal .zcs-btn-primary:hover {
+  background: rgba(0, 255, 65, 0.25);
+}
+
+/* ── Narrow viewport — stack the two columns ─────────────────────────────── */
+
+@media (max-width: 640px) {
+  .zcs-preview-body {
+    grid-template-columns: 1fr;
+    grid-template-rows:    minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+}

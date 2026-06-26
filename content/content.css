@@ -1,0 +1,76 @@
+/**
+ * Z Context Switcher — Content Script Base Styles
+ * Shared CSS variables and resets for all injected UI components.
+ * Component-specific styles are in their own modules (warning.css, preview.css, etc.)
+ */
+
+:root {
+  /* Design tokens — terminal aesthetic */
+  --zcs-green:        #00ff41;
+  --zcs-green-dim:    #00c832;
+  --zcs-green-muted:  rgba(0, 255, 65, 0.15);
+  --zcs-bg:           #0d1117;
+  --zcs-bg-elevated:  #161b22;
+  --zcs-border:       #30363d;
+  --zcs-text:         #c9d1d9;
+  --zcs-text-muted:   #8b949e;
+  --zcs-red:          #ff4444;
+  --zcs-yellow:       #f0e040;
+
+  --zcs-font:         'Courier New', Courier, monospace;
+  --zcs-radius:       6px;
+  --zcs-shadow:       0 8px 32px rgba(0, 0, 0, 0.6);
+
+  /* Z-index stack */
+  --zcs-z-banner:     99990;
+  --zcs-z-modal:      99999;
+  --zcs-z-tooltip:    100000;
+}
+
+/* Scoping prefix prevents style leaks into host page */
+.zcs-root * {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: var(--zcs-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+.zcs-root button {
+  cursor: pointer;
+  border: none;
+  outline: none;
+}
+
+.zcs-root a {
+  color: var(--zcs-green);
+  text-decoration: none;
+}
+
+.zcs-root a:hover {
+  text-decoration: underline;
+}
+
+/* ── M7: Injection failure toast ───────────────────────────────────────── */
+
+.zcs-inject-failure-toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  max-width: 360px;
+  padding: 12px 16px;
+  background: var(--zcs-bg-elevated);
+  border: 1px solid var(--zcs-red);
+  border-radius: var(--zcs-radius);
+  color: var(--zcs-text);
+  font-size: 13px;
+  line-height: 1.5;
+  box-shadow: var(--zcs-shadow);
+  z-index: var(--zcs-z-tooltip);
+  animation: zcs-toast-in 0.2s ease-out;
+}
+
+@keyframes zcs-toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}

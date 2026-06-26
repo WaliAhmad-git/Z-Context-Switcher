@@ -1,0 +1,30 @@
+{
+  "name": "z-context-switcher",
+  "version": "1.0.0",
+  "description": "Chrome extension for AI conversation context management",
+  "author": "Wali Ahmad Hotak",
+  "type": "module",
+  "scripts": {
+    "test": "node --experimental-vm-modules node_modules/.bin/jest",
+    "test:m10": "node --experimental-vm-modules node_modules/.bin/jest tests/m10.test.js --verbose",
+    "build": "node build.js",
+    "build:dev": "node build.js --dev",
+    "build:watch": "node build.js --watch",
+    "zip": "node build.js && node scripts/zip.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.1",
+    "jest": "^29.7.0",
+    "jest-environment-jsdom": "^29.7.0"
+  },
+  "jest": {
+    "testEnvironment": "jsdom",
+    "transform": {},
+    "extensionsToTreatAsEsm": [
+      ".js"
+    ],
+    "moduleNameMapper": {
+      "^(\\.{1,2}/.*)\\.js$": "$1"
+    }
+  }
+}

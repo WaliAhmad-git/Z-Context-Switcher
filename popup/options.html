@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Z Context Switcher — Settings</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <main id="app">
+
+    <header class="page-header">
+      <div class="header-left">
+        <span class="logo">⚡</span>
+        <div>
+          <h1>Z Context Switcher</h1>
+          <p class="sub">Settings &amp; Preferences</p>
+        </div>
+      </div>
+      <span id="version-badge" class="version-badge">v0.1.0</span>
+    </header>
+
+    <!-- ── Gemini API ──────────────────────────────────────────── -->
+    <section class="section">
+      <h2 class="section-title">Gemini API</h2>
+
+      <label class="field">
+        <span class="field-label">API Key <span class="tag">encrypted at rest</span></span>
+        <div class="input-row">
+          <input type="password" id="gemini-key" placeholder="AIza..." autocomplete="off" />
+          <button id="btn-toggle-key" class="btn-icon" title="Show/hide key">👁</button>
+        </div>
+      </label>
+
+      <div class="field">
+        <span class="field-label">Summarization Mode</span>
+        <div class="radio-group horizontal">
+          <label><input type="radio" name="sum-mode" value="offline" checked /> Offline (Algorithm)</label>
+          <label><input type="radio" name="sum-mode" value="online" /> Online (Gemini)</label>
+        </div>
+        <p class="hint">
+          Online mode sends conversation data to Gemini for higher-quality summaries.
+          Requires an API key. Falls back to offline if the key is missing or the request fails.
+          Get yours at <a href="https://aistudio.google.com/app/apikey" target="_blank">aistudio.google.com</a>.
+        </p>
+      </div>
+    </section>
+
+    <!-- ── Warning Thresholds ─────────────────────────────────── -->
+    <section class="section">
+      <h2 class="section-title">Warning Thresholds</h2>
+
+      <label class="field">
+        <span class="field-label">
+          First warning at <span id="threshold-val" class="highlight">75</span>% context used
+        </span>
+        <input type="range" id="threshold" min="50" max="90" value="75" step="5" />
+        <div class="range-labels">
+          <span>50%</span><span>70%</span><span>90%</span>
+        </div>
+      </label>
+
+      <p class="hint">
+        Critical (non-dismissable) warning always fires at 90%.
+        This slider sets the earlier dismissable warning.
+      </p>
+    </section>
+
+    <!-- ── Summary Style ──────────────────────────────────────── -->
+    <section class="section">
+      <h2 class="section-title">Summary Style</h2>
+      <div class="style-cards">
+        <label class="style-card">
+          <input type="radio" name="style" value="brief" />
+          <div class="style-card-body">
+            <span class="style-name">Brief</span>
+            <span class="style-desc">2–3 sentences. Core decisions only.</span>
+          </div>
+        </label>
+        <label class="style-card">
+          <input type="radio" name="style" value="detailed" checked />
+          <div class="style-card-body">
+            <span class="style-name">Detailed</span>
+            <span class="style-desc">Full context with key code and tasks.</span>
+          </div>
+        </label>
+        <label class="style-card">
+          <input type="radio" name="style" value="technical" />
+          <div class="style-card-body">
+            <span class="style-name">Technical</span>
+            <span class="style-desc">Preserves all code blocks verbatim.</span>
+          </div>
+        </label>
+      </div>
+    </section>
+
+    <!-- ── Enabled Platforms ──────────────────────────────────── -->
+    <section class="section">
+      <h2 class="section-title">Enabled Platforms</h2>
+      <div class="platform-grid">
+        <label class="platform-chip">
+          <input type="checkbox" value="claude" checked />
+          <span>Claude</span>
+        </label>
+        <label class="platform-chip">
+          <input type="checkbox" value="chatgpt" checked />
+          <span>ChatGPT</span>
+        </label>
+        <label class="platform-chip">
+          <input type="checkbox" value="gemini" checked />
+          <span>Gemini</span>
+        </label>
+        <label class="platform-chip">
+          <input type="checkbox" value="perplexity" checked />
+          <span>Perplexity</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- ── Auto Inject ────────────────────────────────────────── -->
+    <section class="section">
+      <h2 class="section-title">Injection Behaviour</h2>
+
+      <label class="field toggle-row">
+        <div>
+          <span class="field-label">Auto-inject on new tab</span>
+          <p class="hint" style="margin-top:2px;">Skip the confirmation dialog and inject immediately.</p>
+        </div>
+        <div class="toggle-wrap">
+          <input type="checkbox" id="auto-inject" class="toggle-input" />
+          <span class="toggle-thumb"></span>
+        </div>
+      </label>
+    </section>
+
+    <!-- ── Export ─────────────────────────────────────────────── -->
+    <section class="section">
+      <h2 class="section-title">Export Summaries</h2>
+
+      <div class="field">
+        <span class="field-label">Default export format</span>
+        <div class="radio-group horizontal">
+          <label><input type="radio" name="export-fmt" value="md" checked /> Markdown (.md)</label>
+          <label><input type="radio" name="export-fmt" value="json" /> JSON (.json)</label>
+        </div>
+      </div>
+
+      <div class="export-actions">
+        <button id="btn-export-md"   class="btn-secondary">⬇ Export as .md</button>
+        <button id="btn-export-json" class="btn-secondary">⬇ Export as .json</button>
+      </div>
+
+      <div id="storage-bar-wrap" class="storage-bar-wrap">
+        <div class="storage-bar-label">
+          <span>Storage used</span>
+          <span id="storage-pct">—</span>
+        </div>
+        <div class="storage-bar-track">
+          <div id="storage-bar-fill" class="storage-bar-fill"></div>
+        </div>
+        <p class="hint" id="storage-bytes">Calculating…</p>
+      </div>
+    </section>
+
+    <!-- ── Danger Zone ────────────────────────────────────────── -->
+    <section class="section danger-zone">
+      <h2 class="section-title danger">Danger Zone</h2>
+      <p class="hint">These actions are permanent and cannot be undone.</p>
+
+      <div class="danger-actions">
+        <button id="btn-clear-history" class="btn-danger-outline">
+          🗑 Clear Summary History
+        </button>
+        <button id="btn-clear-all" class="btn-danger">
+          ☢ Clear ALL Data &amp; Reset
+        </button>
+      </div>
+    </section>
+
+    <!-- ── Save Bar ───────────────────────────────────────────── -->
+    <div class="save-bar">
+      <div id="status" class="status hidden"></div>
+      <button id="btn-save" class="btn-primary">Save Settings</button>
+    </div>
+
+  </main>
+
+  <script src="options.js"></script>
+</body>
+</html>

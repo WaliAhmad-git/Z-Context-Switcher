@@ -1,0 +1,277 @@
+/**
+ * Z Context Switcher — Warning / Notification Styles (Redesigned)
+ *
+ * "warn" and "critical" levels: thin top banner (dismissable / non-dismissable)
+ * "full" level: centered floating card in the middle of the viewport (NOT top bar)
+ */
+
+/* ── Design tokens ────────────────────────────────────────────────────────── */
+/* These mirror content.css tokens — safe to redefine here. */
+
+/* ── Top banner (warn + critical) ────────────────────────────────────────── */
+
+#zcs-warning-banner {
+  position:      fixed;
+  top:           0;
+  left:          0;
+  right:         0;
+  z-index:       var(--zcs-z-banner);
+  font-family:   var(--zcs-font);
+  font-size:     12px;
+  line-height:   1.4;
+
+  background:    #18130a;
+  border-bottom: 1px solid rgba(212, 168, 75, 0.4);
+  color:         #d4a84b;
+
+  padding:       7px 16px;
+  box-shadow:    0 2px 12px rgba(0,0,0,0.5);
+  animation:     zcs-slide-down 0.2s ease-out;
+}
+
+#zcs-warning-banner.zcs-warning--critical {
+  background:    #160d0d;
+  border-color:  rgba(224, 92, 92, 0.4);
+  color:         #e05c5c;
+}
+
+/* "full" level: NOT a top banner — hidden here, rendered as center card */
+#zcs-warning-banner.zcs-warning--full {
+  display: none;
+}
+
+@keyframes zcs-slide-down {
+  from { transform: translateY(-100%); opacity: 0; }
+  to   { transform: translateY(0);     opacity: 1; }
+}
+
+/* ── Banner inner layout ──────────────────────────────────────────────────── */
+
+.zcs-warning-inner {
+  display:     flex;
+  align-items: center;
+  gap:         12px;
+  max-width:   1200px;
+  margin:      0 auto;
+}
+
+.zcs-warning-left {
+  display:     flex;
+  align-items: center;
+  gap:         8px;
+  flex:        1 1 auto;
+  min-width:   0;
+}
+
+.zcs-warning-icon {
+  font-size:   14px;
+  flex-shrink: 0;
+}
+
+.zcs-warning-text {
+  display:        flex;
+  flex-direction: column;
+  gap:            1px;
+  min-width:      0;
+}
+
+.zcs-warning-title {
+  font-weight:    600;
+  font-size:      11px;
+  letter-spacing: 0.04em;
+}
+
+.zcs-warning-subtext {
+  font-size:     10px;
+  opacity:       0.75;
+  white-space:   nowrap;
+  overflow:      hidden;
+  text-overflow: ellipsis;
+}
+
+.zcs-warning-center {
+  display:     flex;
+  align-items: center;
+  gap:         6px;
+  flex:        0 1 200px;
+  min-width:   120px;
+}
+
+.zcs-progress-track {
+  flex:          1;
+  height:        3px;
+  background:    rgba(255,255,255,0.08);
+  border-radius: 2px;
+  overflow:      hidden;
+}
+
+.zcs-progress-fill {
+  height:        100%;
+  border-radius: 2px;
+  transition:    width 0.4s ease;
+  background:    #d4a84b;
+}
+
+.zcs-warning--critical .zcs-progress-fill { background: #e05c5c; }
+
+.zcs-warning-pct {
+  font-size:   10px;
+  font-weight: 600;
+  flex-shrink: 0;
+  min-width:   28px;
+  text-align:  right;
+}
+
+.zcs-warning-right {
+  display:   flex;
+  gap:       6px;
+  flex:      0 0 auto;
+}
+
+/* ── Banner buttons ───────────────────────────────────────────────────────── */
+
+.zcs-warning-banner .zcs-btn {
+  padding:        4px 10px;
+  border-radius:  4px;
+  font-family:    var(--zcs-font);
+  font-size:      11px;
+  font-weight:    600;
+  cursor:         pointer;
+  border:         none;
+  outline:        none;
+  transition:     opacity 0.15s;
+  white-space:    nowrap;
+}
+
+.zcs-btn-dismiss {
+  background:  transparent;
+  color:       inherit;
+  border:      1px solid currentColor !important;
+  opacity:     0.7;
+}
+.zcs-btn-dismiss:hover { opacity: 1; }
+
+/* ── Full / 100% Center Card ──────────────────────────────────────────────── */
+
+#zcs-full-card {
+  position:      fixed;
+  top:           50%;
+  left:          50%;
+  transform:     translate(-50%, -50%);
+  z-index:       var(--zcs-z-banner);
+  font-family:   var(--zcs-font);
+
+  background:    #14161e;
+  border:        1px solid rgba(224, 92, 92, 0.35);
+  border-radius: 10px;
+  box-shadow:    0 8px 32px rgba(0,0,0,0.6);
+  padding:       20px 24px;
+  width:         320px;
+  max-width:     calc(100vw - 32px);
+
+  display:       flex;
+  flex-direction: column;
+  gap:           14px;
+
+  animation:     zcs-card-in 0.2s ease-out;
+}
+
+@keyframes zcs-card-in {
+  from { opacity: 0; transform: translate(-50%, calc(-50% + 8px)); }
+  to   { opacity: 1; transform: translate(-50%, -50%); }
+}
+
+.zcs-full-card-header {
+  display:     flex;
+  align-items: center;
+  gap:         10px;
+}
+
+.zcs-full-card-icon {
+  font-size:   18px;
+  line-height: 1;
+}
+
+.zcs-full-card-title {
+  font-size:      13px;
+  font-weight:    700;
+  color:          #e05c5c;
+  letter-spacing: 0.03em;
+}
+
+.zcs-full-card-body {
+  font-size:   12px;
+  color:       #8b92a5;
+  line-height: 1.5;
+}
+
+.zcs-full-card-bar-wrap {
+  display:  flex;
+  align-items: center;
+  gap:      8px;
+}
+
+.zcs-full-card-track {
+  flex:          1;
+  height:        4px;
+  background:    rgba(255,255,255,0.07);
+  border-radius: 2px;
+  overflow:      hidden;
+}
+
+.zcs-full-card-fill {
+  height:        100%;
+  border-radius: 2px;
+  background:    #e05c5c;
+  width:         100%;
+}
+
+.zcs-full-card-pct {
+  font-size:   11px;
+  font-weight: 700;
+  color:       #e05c5c;
+  min-width:   30px;
+  text-align:  right;
+  font-family: monospace;
+}
+
+.zcs-full-card-actions {
+  display: flex;
+  gap:     8px;
+}
+
+.zcs-btn-export-md,
+.zcs-btn-export-json {
+  flex:          1;
+  padding:       8px 10px;
+  border-radius: 6px;
+  font-family:   var(--zcs-font);
+  font-size:     11px;
+  font-weight:   600;
+  cursor:        pointer;
+  text-align:    center;
+  transition:    opacity 0.15s;
+  border:        none;
+}
+
+.zcs-btn-export-md {
+  background: #5b8dee;
+  color:      #fff;
+}
+
+.zcs-btn-export-json {
+  background: transparent;
+  color:      #8b92a5;
+  border:     1px solid rgba(139,146,165,0.25) !important;
+}
+
+.zcs-btn-export-md:hover  { opacity: 0.85; }
+.zcs-btn-export-json:hover { color: #c4c9d4; border-color: rgba(139,146,165,0.5) !important; }
+
+/* ── Responsive ───────────────────────────────────────────────────────────── */
+
+@media (max-width: 600px) {
+  #zcs-warning-banner { padding: 6px 10px; }
+  .zcs-warning-center { display: none; }
+  .zcs-warning-subtext { display: none; }
+}
