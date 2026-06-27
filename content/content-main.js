@@ -687,10 +687,11 @@ function onMessageFromBackground(msg,sender,respond){
     case MSG.DO_EXTRACT:
       new Extractor(currentPlatformId).extract()
         .then(r=>{
-          // Compute real token usage (reads DOM first, falls back to estimate)
-          let counter=new TokenCounter(currentPlatformId);
-          counter.loadMessages(r.messages||[]);
-          let tokenUsage=counter.getUsage();
+          // Use the token usage already computed by WarningSystem's periodic recount
+          // (it reads the DOM token counter reliably on its own schedule).
+          // Do NOT recompute here — extraction scrolls the page which can cause
+          // the token counter to be temporarily unavailable, giving a wrong reading.
+          const tokenUsage=_warningSystem?._lastUsage??null;
           respond({success:true,messages:r.messages,platform:r.platform,meta:r.meta,tokenUsage});
         })
         .catch(e=>respond({success:false,error:e.message}));

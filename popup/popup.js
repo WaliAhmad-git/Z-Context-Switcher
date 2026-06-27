@@ -60,13 +60,26 @@ async function init(){
 }
 
 // ── Token display ────────────────────────────────────────────
+function displayUsage(platform, u){
+  const names={claude:"Claude",chatgpt:"ChatGPT",gemini:"Gemini",perplexity:"Perplexity"};
+  platName.textContent=names[platform]??platform??"Unknown";
+  if(u&&u.limit>0){
+    tokenStats.textContent=`${fmt(u.used)} / ${fmt(u.limit)}`;
+    tokenPct.textContent=`${Math.round(u.percentage)}%`;
+    msgCount.textContent=`${u.messagesCount} messages`;
+    progressBar.style.width=`${Math.min(u.percentage,100)}%`;
+    progressBar.classList.toggle("warn",u.percentage>=75&&u.percentage<90);
+    progressBar.classList.toggle("danger",u.percentage>=90);
+  }
+}
+
 async function refreshTokens(){
   try{
     const [tab]=await chrome.tabs.query({active:true,currentWindow:true});
     if(!tab?.id)return;
     currentTabId=tab.id;
 
-    // Show neutral loading state — never flash stale values
+    // Show neutral loading state immediately
     platName.textContent="Detecting...";
     tokenStats.textContent="— / —";
     tokenPct.textContent="—";
@@ -74,8 +87,21 @@ async function refreshTokens(){
     progressBar.style.width="0%";
     progressBar.classList.remove("warn","danger");
 
-    // Ask content script to extract + compute real token usage from DOM
-    // The response now includes tokenUsage with real DOM-read values
+    // Primary: GET_TAB_STATE reads from T which is populated by TOKEN_USAGE_UPDATED
+    // TOKEN_USAGE_UPDATED fires from the WarningSystem MutationObserver — it uses
+    // the real DOM token counter, so this is always accurate when available.
+    const stateRes=await new Promise(r=>{
+      chrome.runtime.sendMessage({type:"GET_TAB_STATE",payload:{tabId:tab.id}},r);
+    });
+
+    if(stateRes?.success&&stateRes.state?.tokenUsage){
+      displayUsage(stateRes.state.platform, stateRes.state.tokenUsage);
+      return;
+    }
+
+    // Fallback: T has no tokenUsage yet (page just loaded / service worker recycled).
+    // Ask content script directly — it returns _warningSystem._lastUsage which is
+    // the DOM-read value (same as TOKEN_USAGE_UPDATED).
     const extractResp=await new Promise(r=>{
       chrome.tabs.sendMessage(tab.id,{type:"DO_EXTRACT",payload:{}},(resp)=>{
         if(chrome.runtime.lastError){r(null);return;}
@@ -84,45 +110,23 @@ async function refreshTokens(){
     });
 
     if(!extractResp?.success){
-      // Content script not responding (non-AI page or not yet loaded)
       platName.textContent="Not an AI page";
       return;
     }
 
-    // Platform name
-    const pname={claude:"Claude",chatgpt:"ChatGPT",gemini:"Gemini",perplexity:"Perplexity"}[extractResp.platform]
-               ??extractResp.platform??"Unknown";
-    platName.textContent=pname;
-
-    // Use tokenUsage returned directly by content script (DOM-read, accurate)
-    const u=extractResp.tokenUsage;
-    if(u&&u.limit>0){
-      tokenStats.textContent=`${fmt(u.used)} / ${fmt(u.limit)}`;
-      tokenPct.textContent=`${Math.round(u.percentage)}%`;
-      msgCount.textContent=`${u.messagesCount} messages`;
-      progressBar.style.width=`${Math.min(u.percentage,100)}%`;
-      progressBar.classList.toggle("warn",u.percentage>=75&&u.percentage<90);
-      progressBar.classList.toggle("danger",u.percentage>=90);
-    } else {
-      // DOM token counter not rendered yet (page still loading) — retry once
-      setTimeout(async()=>{
-        const r2=await new Promise(r=>{
-          chrome.tabs.sendMessage(tab.id,{type:"DO_EXTRACT",payload:{}},(resp)=>{
-            if(chrome.runtime.lastError){r(null);return;}
-            r(resp);
-          });
-        });
-        const u2=r2?.tokenUsage;
-        if(u2&&u2.limit>0){
-          tokenStats.textContent=`${fmt(u2.used)} / ${fmt(u2.limit)}`;
-          tokenPct.textContent=`${Math.round(u2.percentage)}%`;
-          msgCount.textContent=`${u2.messagesCount} messages`;
-          progressBar.style.width=`${Math.min(u2.percentage,100)}%`;
-          progressBar.classList.toggle("warn",u2.percentage>=75&&u2.percentage<90);
-          progressBar.classList.toggle("danger",u2.percentage>=90);
-        }
-      },800);
+    if(extractResp.tokenUsage&&extractResp.tokenUsage.limit>0){
+      displayUsage(extractResp.platform, extractResp.tokenUsage);
+      return;
     }
+
+    // Last resort: WarningSystem hasn't run its first recount yet.
+    // Show platform name and wait — TOKEN_USAGE_UPDATED will arrive shortly
+    // and the user can reopen popup.
+    const names={claude:"Claude",chatgpt:"ChatGPT",gemini:"Gemini",perplexity:"Perplexity"};
+    platName.textContent=names[extractResp.platform]??extractResp.platform??"Unknown";
+    tokenStats.textContent="Loading...";
+    tokenPct.textContent="—";
+
   }catch(e){
     console.warn("[ZCS Popup] Token refresh failed:",e);
   }

@@ -82,8 +82,12 @@ chrome.runtime.onInstalled.addListener(n=>{console.log("[ZCS] Extension installe
       return t({success:!0,state});
     }
     chrome.tabs.sendMessage(n,{type:p.DO_EXTRACT,payload:{}},r=>{
-      let tokenUsage=(!chrome.runtime.lastError&&r&&r.success)?new S(platform).loadMessages(r.messages||[]):((e==null?void 0:e.tokenUsage)??null);
-      let state={...(e||{}),platform,tokenUsage,detectedAt:Date.now(),updatedAt:Date.now()};
+      // Do NOT recompute tokenUsage with the estimator here.
+      // The content script's WarningSystem already sends TOKEN_USAGE_UPDATED
+      // with DOM-accurate values. Using the estimator here would overwrite
+      // accurate values with inaccurate ones.
+      // Just return platform info; token data will arrive via TOKEN_USAGE_UPDATED.
+      let state={...(e||{}),platform,detectedAt:Date.now(),updatedAt:Date.now()};
       T.set(n,state);
       t({success:!0,state});
     });
@@ -106,8 +110,9 @@ chrome.tabs.onActivated.addListener(({tabId})=>{
     }
     chrome.tabs.sendMessage(tabId,{type:p.DO_EXTRACT,payload:{}},r=>{
       let prev=T.get(tabId)||{};
-      let tokenUsage=(!chrome.runtime.lastError&&r&&r.success)?new S(platform).loadMessages(r.messages||[]):(prev.tokenUsage??null);
-      T.set(tabId,{...prev,platform,tokenUsage,detectedAt:Date.now(),updatedAt:Date.now()});
+      // Do NOT recompute tokenUsage with the estimator.
+      // Keep existing tokenUsage from TOKEN_USAGE_UPDATED if present.
+      T.set(tabId,{...prev,platform,detectedAt:Date.now(),updatedAt:Date.now()});
     });
   });
 });
