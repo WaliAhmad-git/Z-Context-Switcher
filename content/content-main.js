@@ -366,7 +366,7 @@ class WarningSystem{
     if(pct>=WARN_LEVELS.FULL)level='full';
     else if(pct>=WARN_LEVELS.CRITICAL)level='critical';
     else if(pct>=thresh)level='warn';
-    if(this._dismissed&&level==='warn'){this._removeBanner();return;}
+    if(this._dismissed&&(level==='warn'||level==='critical')){this._removeBanner();return;}
     if(level===null){if(this._level!==null){this._removeBanner();this._removeFullCard();}this._level=null;return;}
     if(level!==this._level||!document.getElementById(BANNER_ID)){
       this._level=level;
@@ -417,7 +417,7 @@ class WarningSystem{
 function buildBannerHTML(usage,level){
   let icon=level==='critical'?'🔴':'⚠️';
   let title=level==='critical'?'Critical — Context Almost Full':'Warning — Context Window Filling Up';
-  let dismiss=level==='warn'?'<button class="zcs-btn zcs-btn-dismiss" aria-label="Dismiss warning">Dismiss</button>':'';
+  let dismiss='<button class="zcs-btn zcs-btn-dismiss" aria-label="Dismiss warning">✕</button>';
   return`<div class="zcs-warning-inner"><div class="zcs-warning-left"><span class="zcs-warning-icon" aria-hidden="true">${icon}</span><div class="zcs-warning-text"><span class="zcs-warning-title">${title}</span><span class="zcs-warning-subtext" id="${MSG_ID}">${buildSubtext(usage,level)}</span></div></div><div class="zcs-warning-center"><div class="zcs-progress-track" role="progressbar" aria-valuenow="${usage.percentage}" aria-valuemin="0" aria-valuemax="100" aria-label="Context window usage"><div class="zcs-progress-fill" id="${PROGRESS_ID}" style="width:${usage.percentage}%"></div></div><span class="zcs-warning-pct" id="${LABEL_ID}">${usage.percentage}%</span></div><div class="zcs-warning-right">${dismiss}</div></div>`;
 }
 function buildSubtext(u,level){
